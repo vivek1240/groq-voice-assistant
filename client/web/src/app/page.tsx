@@ -73,6 +73,12 @@ const XIcon = () => (
   </svg>
 );
 
+const InfoIcon = () => (
+  <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+);
+
 const UserIcon = () => (
   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -819,17 +825,52 @@ function EvaluationResultsPanel({ callId }: { callId: string | null }) {
     );
   }
 
-  // Error state
+  // Error state - with better messaging for deployed environments
   if (error && !callDetails) {
+    const isDeployedError = error.includes("unavailable") || error.includes("not found") || error.includes("directory");
+    
     return (
-      <div className="glass-card p-6 border-red-500/20">
+      <div className={`glass-card p-6 ${isDeployedError ? 'border-amber-500/20' : 'border-red-500/20'}`}>
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center flex-shrink-0">
-            <XIcon />
+          <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+            isDeployedError ? 'bg-amber-500/10' : 'bg-red-500/10'
+          }`}>
+            {isDeployedError ? <InfoIcon /> : <XIcon />}
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-red-400 mb-1">Error Loading Data</h3>
-            <p className="text-xs text-slate-400">{error}</p>
+          <div className="flex-1">
+            <h3 className={`text-sm font-semibold mb-1 ${isDeployedError ? 'text-amber-400' : 'text-red-400'}`}>
+              {isDeployedError ? 'Evaluation Data Not Available' : 'Error Loading Data'}
+            </h3>
+            <p className="text-xs text-slate-400 mb-3">{error}</p>
+            
+            {isDeployedError && (
+              <div className="space-y-3 mt-4">
+                <div className="p-3 rounded-lg" style={{ background: 'var(--bg-elevated)' }}>
+                  <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-2">Why this happens</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    In deployed environments, the frontend cannot access the local filesystem where the Python agent stores evaluation data.
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg" style={{ background: 'var(--bg-elevated)' }}>
+                  <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-2">Solutions</h4>
+                  <ul className="text-xs text-slate-400 space-y-1.5">
+                    <li className="flex items-start gap-2">
+                      <span className="text-indigo-400">1.</span>
+                      <span>Set <code className="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">BACKEND_API_URL</code> env variable to point to your agent backend</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-indigo-400">2.</span>
+                      <span>Run the application locally to see evaluation data</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-indigo-400">3.</span>
+                      <span>Expose an API endpoint on your Python agent for evaluation data</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
+            
             {loading && <p className="text-xs text-slate-500 mt-2">Retrying...</p>}
           </div>
         </div>

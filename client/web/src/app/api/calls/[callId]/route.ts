@@ -5,8 +5,14 @@ import { join, resolve } from "path";
 
 export const revalidate = 0; // Don't cache
 
+// Check if we're in a deployed/production environment without filesystem access
+const isDeployed = process.env.VERCEL || process.env.DEPLOYED || process.env.NODE_ENV === "production";
+
+// Backend API URL for deployed environments (set this in your deployment env vars)
+const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_BACKEND_API_URL;
+
 // Path to agent directory - use absolute path resolution
-function getAgentDir() {
+function getAgentDir(): string | null {
   const cwd = process.cwd();
   console.log("getAgentDir: Current working directory:", cwd);
   
@@ -16,6 +22,11 @@ function getAgentDir() {
     resolve(cwd, "agent"), // root -> root/agent
     resolve(cwd, "..", "..", "..", "agent"), // nested -> root/agent
   ];
+  
+  // Also check environment variable for custom path
+  if (process.env.AGENT_DATA_PATH) {
+    possiblePaths.unshift(process.env.AGENT_DATA_PATH);
+  }
   
   for (const agentPath of possiblePaths) {
     try {
@@ -30,21 +41,20 @@ function getAgentDir() {
     }
   }
   
-  const fallback = resolve(cwd, "..", "..", "agent");
-  console.log(`getAgentDir: Using fallback path: ${fallback}`);
-  return fallback;
+  console.log("getAgentDir: No valid agent directory found");
+  return null;
 }
 
 // Get labs evaluations directory (where evaluation JSON files are stored)
-function getLabsEvaluationsDir() {
+function getLabsEvaluationsDir(): string | null {
   const agentDir = getAgentDir();
-  return join(agentDir, "labs_evaluations");
+  return agentDir ? join(agentDir, "labs_evaluations") : null;
 }
 
 // Get metrics directory (for cost breakdown if needed)
-function getMetricsDir() {
+function getMetricsDir(): string | null {
   const agentDir = getAgentDir();
-  return join(agentDir, "metrics");
+  return agentDir ? join(agentDir, "metrics") : null;
 }
 
 export async function GET(
@@ -52,14 +62,52 @@ export async function GET(
   { params }: { params: { callId: string } }
 ) {
   try {
+    const callId = params.callId;
+    console.log("Call details API: Looking for call ID:", callId);
+    console.log("Call details API: isDeployed:", isDeployed);
+
+    // Option 1: Use backend API if configured (for deployed environments)
+    if (BACKEND_API_URL) {
+      console.log("Call details API: Using backend API:", BACKEND_API_URL);
+      try {
+        const response = await fetch(`${BACKEND_API_URL}/api/calls/${encodeURIComponent(callId)}`);
+        if (response.ok) {
+          const data = await response.json();
+          return NextResponse.json(data);
+        }
+        console.log("Call details API: Backend API returned:", response.status);
+      } catch (backendError) {
+        console.error("Call details API: Backend API error:", backendError);
+      }
+    }
+
+    // Option 2: Try to read from local filesystem
     const LABS_EVAL_DIR = getLabsEvaluationsDir();
     const METRICS_DIR = getMetricsDir();
-    const callId = params.callId;
+
+    // Check if filesystem is accessible
+    if (!LABS_EVAL_DIR || !METRICS_DIR) {
+      const message = isDeployed 
+        ? "Evaluation data is not available in deployed mode. Set BACKEND_API_URL environment variable to connect to your agent backend."
+        : "Agent data directory not found. Make sure the Python agent has generated evaluation files.";
+      
+      return NextResponse.json(
+        { 
+          error: "Evaluation data unavailable",
+          message,
+          hint: isDeployed 
+            ? "Add BACKEND_API_URL=https://your-agent-backend.com to your environment variables"
+            : "Run a call first to generate evaluation data",
+          isDeployed,
+          call_id: callId,
+        },
+        { status: 503 }
+      );
+    }
 
     console.log("Call details API: Current working directory:", process.cwd());
     console.log("Call details API: Labs evaluations directory:", LABS_EVAL_DIR);
     console.log("Call details API: Metrics directory:", METRICS_DIR);
-    console.log("Call details API: Looking for call ID:", callId);
 
     // Read evaluation JSON file (source of CSV data)
     const evalFile = join(LABS_EVAL_DIR, `${callId}_labs_eval.json`);
