@@ -119,8 +119,27 @@ export async function GET(
     const stt_cost = metrics?.total_stt_cost || 0;
     const llm_cost = metrics?.total_llm_cost || 0;
     const tts_cost = metrics?.total_tts_cost || 0;
+    const livekit_cost = metrics?.total_livekit_cost || 0;
     
     const cost_per_minute = duration_minutes > 0 ? total_cost / duration_minutes : 0;
+
+    // Extract evaluation/core metrics
+    const core_metrics = evaluation?.core_metrics || {};
+    const domain_metrics = evaluation?.domain_metrics || {};
+    const compliance_metrics = evaluation?.compliance_metrics || {};
+    const additional_info = evaluation?.additional_info || metrics?.additional_info || {};
+
+    // Get latency metrics from metrics file
+    const avg_eou_delay_ms = metrics?.avg_eou_delay_ms || 0;
+    const avg_llm_ttft_ms = metrics?.avg_llm_ttft_ms || 0;
+    const avg_tts_ttfb_ms = metrics?.avg_tts_ttfb_ms || 0;
+    const avg_ttft_ms = metrics?.avg_ttft_ms || 0;
+
+    // Get token/character usage from metrics
+    const total_llm_input_tokens = metrics?.total_llm_input_tokens || 0;
+    const total_llm_output_tokens = metrics?.total_llm_output_tokens || 0;
+    const total_tts_characters = metrics?.total_tts_characters || 0;
+    const total_stt_duration = metrics?.total_stt_duration || 0;
 
     const result = {
       call_id: callData.call_id,
@@ -135,11 +154,43 @@ export async function GET(
         stt: stt_cost,
         llm: llm_cost,
         tts: tts_cost,
+        livekit: livekit_cost,
         total: total_cost,
         stt_per_minute: duration_minutes > 0 ? stt_cost / duration_minutes : 0,
         llm_per_minute: duration_minutes > 0 ? llm_cost / duration_minutes : 0,
         tts_per_minute: duration_minutes > 0 ? tts_cost / duration_minutes : 0,
+        livekit_per_minute: duration_minutes > 0 ? livekit_cost / duration_minutes : 0,
       },
+      // Evaluation metrics
+      evaluation: {
+        user_sentiment: core_metrics.user_sentiment || null,
+        call_summary: core_metrics.call_summary || evaluation?.notes || null,
+        query_resolved: core_metrics.query_resolved ?? null,
+        escalation_required: core_metrics.escalation_required ?? null,
+        query_category: domain_metrics.query_category || null,
+        testing_phase: domain_metrics.testing_phase || null,
+        medical_boundary_maintained: compliance_metrics.medical_boundary_maintained ?? null,
+        proper_disclaimer_given: compliance_metrics.proper_disclaimer_given ?? null,
+        total_turns: additional_info.total_turns || transcript.length || 0,
+        evaluation_method: additional_info.evaluation_method || null,
+        flags: evaluation?.flags || [],
+      },
+      // Latency metrics
+      latency: {
+        avg_eou_delay_ms,
+        avg_llm_ttft_ms,
+        avg_tts_ttfb_ms,
+        avg_ttft_ms,
+      },
+      // Usage metrics
+      usage: {
+        total_llm_input_tokens,
+        total_llm_output_tokens,
+        total_tts_characters,
+        total_stt_duration,
+      },
+      // Per-response breakdown (if available)
+      responses: metrics?.responses || [],
     };
 
     console.log("Call details API: Returning result:", {
