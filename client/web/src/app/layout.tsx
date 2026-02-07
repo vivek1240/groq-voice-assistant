@@ -1,11 +1,11 @@
 import "@livekit/components-styles";
-import { Public_Sans } from "next/font/google";
 import "./globals.css";
+// Note: globals.css is imported AFTER livekit styles so our overrides take precedence
 
-const publicSans400 = Public_Sans({
-  weight: "400",
-  subsets: ["latin"],
-});
+export const metadata = {
+  title: "Pax Voice AI - Evaluation Dashboard",
+  description: "Real-time voice AI assistant with call analytics and evaluation metrics",
+};
 
 export default function RootLayout({
   children,
@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full ${publicSans400.className}`}>
-      <body className="h-full">{children}</body>
+    <html lang="en" className="h-full">
+      <body className="h-full font-satoshi antialiased">{children}</body>
     </html>
   );
 }

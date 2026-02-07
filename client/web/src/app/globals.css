@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Regular.woff2') format('woff2'),
+       url('/fonts/Satoshi-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Bold.woff2') format('woff2'),
+       url('/fonts/Satoshi-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 html, body {
   height: 100%;
 }
@@ -9,28 +27,311 @@ html, body {
 :root {
   --lk-va-bar-width: 72px;
   --lk-control-bar-height: unset;
-  --radius: 8px;
-  @apply bg-groq-accent-bg;
+  --radius: 12px;
+  
+  /* Color System */
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-elevated: #1a1a25;
+  --bg-card: linear-gradient(145deg, rgba(26, 26, 40, 0.8) 0%, rgba(18, 18, 28, 0.9) 100%);
+  
+  /* Accent Colors */
+  --accent-primary: #6366f1;
+  --accent-secondary: #8b5cf6;
+  --accent-tertiary: #a855f7;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  
+  /* Status Colors */
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.1);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.1);
+  --error: #ef4444;
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --info: #3b82f6;
+  --info-bg: rgba(59, 130, 246, 0.1);
+  
+  /* Text Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  /* Border Colors */
+  --border-subtle: rgba(148, 163, 184, 0.1);
+  --border-default: rgba(148, 163, 184, 0.2);
+  --border-accent: rgba(99, 102, 241, 0.4);
+  
+  /* Glow Effects */
+  --glow-primary: 0 0 40px rgba(99, 102, 241, 0.3);
+  --glow-secondary: 0 0 60px rgba(139, 92, 246, 0.2);
+  
+  background: var(--bg-primary);
 }
 
 [data-lk-theme="default"] {
-  --lk-accent-bg: #F55036;
+  --lk-accent-bg: #6366f1;
 }
 
+/* Glass Effect */
+.glass {
+  background: rgba(26, 26, 40, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+/* Gradient Text */
+.gradient-text {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Animated Gradient Border */
+.gradient-border {
+  position: relative;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--accent-gradient);
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.5;
+}
+
+/* Orb Glow Animation */
+@keyframes orbPulse {
+  0%, 100% { 
+    box-shadow: 
+      0 0 60px rgba(99, 102, 241, 0.4),
+      0 0 100px rgba(139, 92, 246, 0.3),
+      0 0 140px rgba(168, 85, 247, 0.2);
+  }
+  50% { 
+    box-shadow: 
+      0 0 80px rgba(99, 102, 241, 0.5),
+      0 0 120px rgba(139, 92, 246, 0.4),
+      0 0 160px rgba(168, 85, 247, 0.3);
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+.orb-active {
+  animation: orbPulse 2s ease-in-out infinite, orbFloat 4s ease-in-out infinite;
+}
+
+.orb-idle {
+  animation: orbFloat 4s ease-in-out infinite;
+}
+
+/* Shimmer Loading */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    rgba(99, 102, 241, 0.1) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Progress Bar Styling */
+.progress-bar {
+  height: 6px;
+  background: var(--bg-elevated);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: 3px;
+  transition: width 0.5s ease-out;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-accent);
+}
+
+/* LiveKit Component Overrides */
 .lk-agent-control-bar {
   @apply border-t-0 p-0 h-min mr-4;
 }
 
 .lk-button-group {
-  @apply h-[36px] bg-transparent text-white border border-white/20 hover:bg-white/10 transition-all duration-300 ease-out rounded-lg -mr-2;
+  @apply h-[42px] bg-white/5 text-white border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300 ease-out rounded-xl;
 }
 
 .lk-button-group button[data-lk-source="microphone"], .lk-button-group .lk-button-menu {
-  @apply bg-transparent pl-3 pr-4 !important;
+  @apply bg-transparent pl-4 pr-5 !important;
 }
 
 .lk-disconnect-button {
-  @apply h-[36px] bg-white/10 text-white border-0 transition-all duration-300 ease-out rounded-lg;
+  @apply h-[42px] bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/30 transition-all duration-300 ease-out rounded-xl;
 }
 
+/* Hide LiveKit default voice assistant visualization - we use our own orb */
+.lk-voice-assistant,
+.lk-voice-assistant-widget,
+[data-lk-voice-assistant],
+.lk-audio-visualizer,
+.lk-visualizer,
+.lk-audio-bar-visualizer,
+.lk-bar-visualizer {
+  display: none !important;
+}
 
+/* Critical: Override LiveKit's default large SVG icons */
+[data-lk-theme="default"] > svg,
+.lk-room-container > svg,
+[data-lk-theme] > div > svg {
+  display: none !important;
+}
+
+/* Ensure no SVG bleeds outside its container */
+[data-lk-theme="default"] svg {
+  max-width: 24px !important;
+  max-height: 24px !important;
+}
+
+/* Allow button SVGs to be visible */
+[data-lk-theme="default"] button svg,
+.lk-button-group svg,
+.lk-disconnect-button svg {
+  display: inline-block !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+}
+
+/* Hide the default centered voice assistant visualization */
+.lk-participant-tile,
+.lk-focus-layout-container,
+.lk-grid-layout {
+  display: none !important;
+}
+
+/* Make sure our content is visible */
+[data-lk-theme="default"] .flex.flex-col {
+  z-index: 10;
+}
+
+/* Status Badge Variants */
+.badge {
+  @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full;
+}
+
+.badge-success {
+  @apply bg-emerald-500/10 text-emerald-400 border border-emerald-500/20;
+}
+
+.badge-warning {
+  @apply bg-amber-500/10 text-amber-400 border border-amber-500/20;
+}
+
+.badge-error {
+  @apply bg-red-500/10 text-red-400 border border-red-500/20;
+}
+
+.badge-info {
+  @apply bg-blue-500/10 text-blue-400 border border-blue-500/20;
+}
+
+.badge-neutral {
+  @apply bg-slate-500/10 text-slate-400 border border-slate-500/20;
+}
+
+/* Metric Card */
+.metric-card {
+  @apply glass-card p-4 flex flex-col gap-2;
+}
+
+.metric-value {
+  @apply text-2xl font-bold text-white;
+}
+
+.metric-label {
+  @apply text-xs uppercase tracking-wider text-slate-400;
+}
+
+/* Transcript Message Styling */
+.transcript-message {
+  @apply p-4 rounded-xl transition-all duration-200;
+}
+
+.transcript-message-user {
+  @apply bg-indigo-500/10 border border-indigo-500/20 ml-8;
+}
+
+.transcript-message-assistant {
+  @apply bg-slate-500/10 border border-slate-500/20 mr-8;
+}
+
+/* Section Headers */
+.section-header {
+  @apply flex items-center gap-3 mb-4;
+}
+
+.section-icon {
+  @apply w-8 h-8 rounded-lg flex items-center justify-center;
+  background: var(--accent-gradient);
+}
+
+.section-title {
+  @apply text-sm font-semibold uppercase tracking-wider text-slate-300;
+}
+
+/* Fade In Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.fade-in-delay-1 { animation-delay: 0.1s; opacity: 0; }
+.fade-in-delay-2 { animation-delay: 0.2s; opacity: 0; }
+.fade-in-delay-3 { animation-delay: 0.3s; opacity: 0; }
+.fade-in-delay-4 { animation-delay: 0.4s; opacity: 0; }
